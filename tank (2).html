@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>坦克对战小游戏</title>
+</head>
+<body>
+<script>
+const canvas = document.createElement('canvas');
+const ctx = canvas.getContext('2d');
+canvas.width = 800;
+canvas.height = 600;
+document.body.appendChild(canvas);
+
+// 玩家坦克
+const player = {
+    x: canvas.width / 2,
+    y: canvas.height - 60,
+    w: 40,
+    h: 40,
+    speed: 5
+};
+const keys = {};
+const bullets = [];
+
+// 键盘监听
+window.addEventListener('keydown', e => keys[e.key] = true)
+window.addEventListener('keyup', e => keys[e.key] = false)
+
+// 发射子弹
+function shoot(){
+    bullets.push({
+        x: player.x + player.w / 2 - 3,
+        y: player.y - 10,
+        w: 6,
+        h: 12,
+        speed: 8
+    })
+}
+
+// 游戏循环
+function loop(){
+    // 背景
+    ctx.fillStyle = '#111';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    // 移动控制
+    if(keys['ArrowLeft'] && player.x > 0) player.x -= player.speed
+    if(keys['ArrowRight'] && player.x + player.w < canvas.width) player.x += player.speed
+    if(keys[' ']) shoot();
+
+    // 绘制坦克
+    ctx.fillStyle='#3cf';
+    ctx.fillRect(player.x,player.y,player.w,player.h);
+
+    // 子弹更新绘制
+    for(let i=bullets.length-1;i>=0;i--){
+        const b = bullets[i]
+        b.y -= b.speed
+        ctx.fillStyle='#ff3';
+        ctx.fillRect(b.x,b.y,b.w,b.h)
+        if(b.y < 0) bullets.splice(i,1)
+    }
+
+    requestAnimationFrame(loop)
+}
+loop();
+</script>
+</body>
+</html>
